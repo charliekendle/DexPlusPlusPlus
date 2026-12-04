@@ -53,7 +53,13 @@ local function main()
 	MCP.Log = {}
 	MCP.LogMax = 200
 
-	local HttpService = service.HttpService
+	-- Resolved lazily, never at module load. A service.X lookup goes through
+	-- GetService (which parents a new instance into game) and cloneref, and
+	-- LoadModules runs main() before Explorer fills its node table -- doing
+	-- either here leaves the explorer with nothing but the nil-instances node.
+	local function json()
+		return service.HttpService
+	end
 
 	-- Handles. Weak on both sides so a destroyed instance stays collectable; an
 	-- id whose instance is gone reports STALE_HANDLE instead of quietly
@@ -807,9 +813,10 @@ local function main()
 	MCP.Dispatch = dispatch
 
 	local function send(payload)
-		local ok,encoded = pcall(HttpService.JSONEncode,HttpService,payload)
+		local http = json()
+		local ok,encoded = pcall(http.JSONEncode,http,payload)
 		if not ok then
-			encoded = HttpService:JSONEncode({
+			encoded = http:JSONEncode({
 				id = payload.id, ok = false, code = "ENCODE_FAILED",
 				error = "result was not JSON-encodable: " .. tostring(encoded),
 			})
@@ -818,7 +825,8 @@ local function main()
 	end
 
 	local function onMessage(raw)
-		local ok,frame = pcall(HttpService.JSONDecode,HttpService,raw)
+		local http = json()
+		local ok,frame = pcall(http.JSONDecode,http,raw)
 		if not ok or type(frame) ~= "table" then
 			note("dropped a malformed frame")
 			return
