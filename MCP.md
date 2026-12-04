@@ -49,18 +49,22 @@ cd mcp-server; npm install
 node mcp-server/index.js
 ```
 
-Then load `out.lua` in the executor as usual. On connect you will see:
+Then load `out.lua` in the executor as usual and ask for the bridge:
+
+```lua
+DexMCP()        -- or DexMCP(7212) to override the port
+```
+
+MCP is **opt-in**. It is not in `Main.ModuleList`, so nothing of it loads or
+runs unless you call `DexMCP()` — Dex's startup path is byte-identical to stock
+without it. On connect you will see:
 
 ```
 [dexppp-mcp] Dex connected
 [dexppp-mcp] handshake: Dex 3.0 on <executor>
 ```
 
-If Dex was already running, reconnect from the Dex console:
-
-```lua
-Apps.MCP.Connect()
-```
+To reconnect after a drop, call `DexMCP()` again.
 
 ### Wiring it to a client
 
@@ -78,8 +82,8 @@ Apps.MCP.Connect()
 }
 ```
 
-Port is set in two places and they must agree: `DEXPPP_PORT` here, and
-`Settings.MCP.Port` in `main.lua` (or `Apps.MCP.Connect(port)` at runtime).
+Port is set in two places and they must agree: `DEXPPP_PORT` here, and the
+argument to `DexMCP(port)` (default 7212).
 
 ## Tools
 

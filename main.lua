@@ -179,7 +179,8 @@ end
 Main = (function()
 	local Main = {}
 
-	Main.ModuleList = {"Explorer","Properties","ScriptViewer","Console","SaveInstance","ModelViewer","SettingsWindow","MCP"}
+	-- MCP is deliberately absent: it is opt-in, loaded on demand by DexMCP().
+	Main.ModuleList = {"Explorer","Properties","ScriptViewer","Console","SaveInstance","ModelViewer","SettingsWindow"}
 	Main.Elevated = false
 	Main.AllowDraggableOnMobile = true
 	Main.MissingEnv = {}
@@ -1662,8 +1663,18 @@ Main = (function()
 		
 		Lib.DeferFunc(function() Lib.Window.ToggleSide("right") end)
 
-		-- Guarded so a failure to load the MCP module cannot brick Dex startup.
-		if MCP then MCP.Init() end
+		-- MCP loads only when asked for, so Dex's startup path is unchanged by
+		-- it. DexMCP() from the executor loads the module and connects.
+		if ggv then
+			ggv().DexMCP = function(port)
+				if not MCP then
+					MCP = Main.LoadModule("MCP")
+					Main.AppControls.MCP.InitAfterMain()
+				end
+				MCP.Connect(port)
+				return MCP
+			end
+		end
 	end
 	
 	Main.Uninit = function()
