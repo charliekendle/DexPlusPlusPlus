@@ -44,7 +44,7 @@ Every donation is highly apreciated, this is compeletely optional.
 
 ## Third Party Components
 - Konstant Decompiler (Let me know)
-- [UniversalSynapseSaveInstance (USSI)](https://github.com/luau/UniversalSynSaveInstance)
+- [UniversalSynapseSaveInstance (USSI)](https://github.com/rbxlx/UniversalSynSaveInstance)
 - [Advanced Decompiler](https://github.com/w-a-e/Advanced-Decompiler-V3)
 - [Shiny](https://github.com/rocult/shiny)/[Medal](https://github.com/shrimp-nz/medal)
 
